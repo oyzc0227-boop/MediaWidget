@@ -1,0 +1,32 @@
+MediaWidget is dual-licensed by component:
+
+1. Icon files (the launcher icon and its foreground/round variants, i.e. the
+   files matched, relative to the repository root, by the following
+   PCRE-style regular expression):
+
+       ^app/src/main/res/mipmap[^/]*/ic_launcher[^/]*\.png$
+
+   and the literal text "A.P.D.,Roscaelifer" (including the string resource
+   `config_footer` in `app/src/main/res/values/strings.xml`) are:
+
+       Copyright (C) Shanghai miHoYo Network Technology Co., Ltd.
+       (miHoYo Co., Ltd.)
+
+   All rights reserved. These files and this attribution text are excluded
+   from the AGPL-3.0-or-later license below and may not be reused, modified,
+   or redistributed without the permission of the copyright holder.
+
+2. All other parts of this project are free software: you can redistribute
+   them and/or modify them under the terms of the GNU Affero General Public
+   License as published by the Free Software Foundation, either version 3 of
+   the License, or (at your option) any later version.
+
+   This program is distributed in the hope that it will be useful, but WITHOUT
+   ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+   FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License
+   for more details.
+
+   You should have received a copy of the GNU Affero General Public License
+   along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+The full text of the GNU Affero General Public License version 3 is in LICENSE.

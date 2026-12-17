@@ -54,3 +54,11 @@ app/src/main/java/com/apd/mediawidget/
 ## 版本
 
 当前版本 **v6.12**（versionCode 22），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
+
+## License
+
+- 图标文件（`app/src/main/res/mipmap*/ic_launcher*.png` 等）与 “A.P.D.,Roscaelifer” 字样归
+  **上海米哈游网络科技股份有限公司（miHoYo Co.,Ltd.）** 版权所有，不适用 AGPL。
+- 其余部分以 **GNU AGPL-3.0-or-later** 开源。
+
+完整说明见 [NOTICE](NOTICE)，许可证全文见 [LICENSE](LICENSE)。

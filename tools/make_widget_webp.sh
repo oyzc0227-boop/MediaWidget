@@ -2,8 +2,8 @@
 # 把视频转换成 Android widget 用的动画 WebP，并自动算对帧时长。
 #
 # 用法:
-#   ./make_widget_webp.sh input.mp4 [名字] [宽] [高] [目标帧率] [时长秒] [质量] [屏幕刷新率]
-#   ./make_widget_webp.sh video.mp4 anim_mine 800 400 30 3 90 120
+#   ./tools/make_widget_webp.sh input.mp4 [名字] [宽] [高] [目标帧率] [时长秒] [质量] [屏幕刷新率]
+#   ./tools/make_widget_webp.sh video.mp4 anim_mine 800 400 30 3 90 120
 #
 # ── 为什么帧时长要反算 ────────────────────────────────────────────
 # 桌面 widget 里的 AnimatedImageDrawable 每帧都会固定多等一个屏幕刷新周期才显示，
@@ -43,7 +43,7 @@ DUR="${6:-3}"
 QUALITY="${7:-90}"
 HZ="${8:-60}"
 
-RES_DIR="$(cd "$(dirname "$0")" && pwd)/app/src/main/res/drawable-nodpi"
+RES_DIR="$(cd "$(dirname "$0")/.." && pwd)/app/src/main/res/drawable-nodpi"
 OUT="$RES_DIR/$NAME.webp"
 mkdir -p "$RES_DIR"
 

@@ -5,9 +5,15 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: '同时发布 GitHub Release'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-build-${{ github.ref }}
@@ -66,6 +72,10 @@ jobs:
           MW_KEY_PASSWORD: ${{ secrets.MW_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --stacktrace
 
+      - name: Remove signing keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/mediawidget-release.p12"
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
@@ -73,6 +83,28 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
-      - name: Remove signing keystore
-        if: always()
-        run: rm -f "$RUNNER_TEMP/mediawidget-release.p12"
+      - name: Resolve app version
+        id: app_version
+        run: |
+          VERSION=$(sed -n 's/^[[:space:]]*versionName = "\(.*\)"/\1/p' app/build.gradle.kts | head -n1)
+          test -n "$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.app_version.outputs.version }}
+        run: |
+          TAG="v${VERSION}"
+          ASSET="MediaWidget-${VERSION}-release.apk"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release $TAG already exists; bump versionName before publishing."
+            exit 1
+          fi
+          cp app/build/outputs/apk/release/app-release.apk "$ASSET"
+          gh release create "$TAG" "$ASSET" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "MediaWidget v${VERSION}" \
+            --generate-notes

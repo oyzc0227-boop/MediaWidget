@@ -1,0 +1,78 @@
+name: Build release APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK platforms and build-tools
+        run: |
+          sdkmanager --channel=3 \
+            "platforms;android-38.0-beta1" \
+            "build-tools;38.0.0-rc1" \
+            "platform-tools"
+          # compileSdkPreview = "Dev" 需要 platforms/android-Dev，
+          # 但 sdkmanager 只提供 android-38.0-beta1，这里按本地同样的方式复制并改名。
+          cp -a "$ANDROID_HOME/platforms/android-38.0-beta1" "$ANDROID_HOME/platforms/android-Dev"
+          sed -i 's#platforms;android-38.0-beta1#platforms;android-Dev#' \
+            "$ANDROID_HOME/platforms/android-Dev/package.xml"
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: Decode signing keystore
+        env:
+          MW_KEYSTORE_B64: ${{ secrets.MW_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$MW_KEYSTORE_B64" ]; then
+            echo "::error::Missing repository secret MW_KEYSTORE_B64"
+            exit 1
+          fi
+          echo "$MW_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/mediawidget-release.p12"
+
+      - name: Build release APK
+        env:
+          MW_KEYSTORE: ${{ runner.temp }}/mediawidget-release.p12
+          MW_KEYSTORE_PASSWORD: ${{ secrets.MW_KEYSTORE_PASSWORD }}
+          MW_KEY_ALIAS: ${{ secrets.MW_KEY_ALIAS }}
+          MW_KEY_PASSWORD: ${{ secrets.MW_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MediaWidget-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Remove signing keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/mediawidget-release.p12"

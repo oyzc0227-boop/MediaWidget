@@ -24,12 +24,12 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install SDK platforms and build-tools
         run: |
-          sdkmanager --channel=3 \
+          SDK="$ANDROID_HOME/cmdline-tools"
+          [ -d "$SDK/latest" ] || ln -s "$(ls -d "$SDK"/*/ | head -1)" "$SDK/latest"
+          yes | "$SDK/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$SDK/latest/bin/sdkmanager" --channel=3 \
             "platforms;android-38.0-beta1" \
             "build-tools;38.0.0-rc1" \
             "platform-tools"

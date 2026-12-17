@@ -40,12 +40,24 @@
             android:layout_height="wrap_content"
             android:layout_gravity="start|center_vertical"
             android:layout_marginStart="56dp"
+            android:layout_marginEnd="56dp"
             android:alpha="0"
             android:ellipsize="end"
             android:maxLines="1"
             android:text="@string/config_title"
             android:textAppearance="@style/TextAppearance.MediaWidget.TopBar"
             android:textColor="?attr/colorOnSurface" />
+
+        <ImageButton
+            android:id="@+id/config_about"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="end|center_vertical"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/about_title"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_info"
+            app:tint="?attr/colorOnSurface" />
 
     </FrameLayout>
 

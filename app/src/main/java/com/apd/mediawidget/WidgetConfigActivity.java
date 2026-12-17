@@ -290,6 +290,8 @@ public class WidgetConfigActivity extends AppCompatActivity {
             }
         });
         findViewById(R.id.config_back).setOnClickListener(v -> finish());
+        findViewById(R.id.config_about).setOnClickListener(
+                v -> startActivity(new Intent(this, AboutActivity.class)));
 
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             status.setText(R.string.config_no_widget);

@@ -40,9 +40,20 @@
     <string name="config_preview_failed">无法预览该视频，但生成不受影响</string>
     <string name="config_preview_crop_hint">拖动方框选择保留区域。框的比例和桌面小组件一致；画面比例不一致时，框只能沿被裁掉的那一边移动。</string>
 
-    <string name="config_version">v6.12</string>
+    <string name="config_version">v6.13</string>
 
     <string name="config_subtitle">选一段视频，拖动两端截取循环片段，转换成桌面动画</string>
     <string name="config_back">返回</string>
     <string name="config_footer">Produced by A.P.D.,Roscaelifer</string>
+
+    <string name="about_title">关于</string>
+    <string name="about_version">版本 %1$s（versionCode %2$d）</string>
+    <string name="about_developer_label">开发者</string>
+    <string name="about_developer_value">A.P.D.,Roscaelifer</string>
+    <string name="about_repo_label">仓库地址</string>
+    <string name="about_repo_url">https://github.com/oyzc0227-boop/MediaWidget</string>
+    <string name="about_license_label">开源协议</string>
+    <string name="about_license_value">GNU AGPL-3.0-or-later</string>
+    <string name="about_license_note">图标文件及 “A.P.D.,Roscaelifer” 字样的版权归上海米哈游网络科技股份有限公司（miHoYo Co.,Ltd.）所有，不适用 AGPL 协议。</string>
+    <string name="about_open_failed">没有可用的浏览器</string>
 </resources>

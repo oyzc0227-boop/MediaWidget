@@ -18,7 +18,7 @@
         android:layout_height="wrap_content"
         android:paddingStart="12dp"
         android:paddingTop="8dp"
-        android:paddingEnd="20dp"
+        android:paddingEnd="12dp"
         android:paddingBottom="2dp">
 
         <!-- 左上角返回键；paddingStart 12dp + 图标内缩，视觉上对齐正文的 24dp -->

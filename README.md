@@ -55,7 +55,7 @@ app/src/main/java/com/apd/mediawidget/
 
 ## 版本
 
-当前版本 **v6.13**（versionCode 23），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
+当前版本 **v6.14**（versionCode 24），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
 
 ## License
 

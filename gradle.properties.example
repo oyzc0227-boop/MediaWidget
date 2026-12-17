@@ -1,0 +1,10 @@
+# 复制为 gradle.properties 后按需修改（gradle.properties 已被 .gitignore 忽略）。
+#
+# 签名口令不要写在这里：放到用户级 ~/.gradle/gradle.properties，
+# 或用环境变量 MW_KEYSTORE_PASSWORD / MW_KEY_PASSWORD 传入。
+MW_KEYSTORE=/mnt/onyx/key/a19-mediawidget.p12
+MW_KEY_ALIAS=a19
+
+org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+android.useAndroidX=true
+android.nonTransitiveRClass=true

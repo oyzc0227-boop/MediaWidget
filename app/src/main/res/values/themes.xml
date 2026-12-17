@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Material 3 Expressive 基底：
+         大圆角形状 + 弹簧动效 + 本地动态取色（DynamicColors 在 Application 里启用） -->
+    <style name="Theme.MediaWidget" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.MediaWidget.ExtraLarge</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.MediaWidget.Large</item>
+        <item name="motionSpringFastSpatial">@style/Motion.Material3.Spring.Expressive.Fast.Spatial</item>
+        <item name="motionSpringFastEffects">@style/Motion.Material3.Spring.Expressive.Fast.Effects</item>
+        <item name="motionSpringDefaultSpatial">@style/Motion.Material3.Spring.Expressive.Default.Spatial</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <!-- API 29+：别给透明系统栏再加对比度遮罩，手势条那一片才能真正透 -->
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+    </style>
+
+    <style name="ShapeAppearance.MediaWidget.ExtraLarge" parent="ShapeAppearance.Material3.Corner.ExtraLarge" />
+    <style name="ShapeAppearance.MediaWidget.Large" parent="ShapeAppearance.Material3.Corner.Large" />
+
+    <style name="Theme.MediaWidget.Fullscreen" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- Expressive 大标题：更重、更紧 -->
+    <style name="TextAppearance.MediaWidget.Display" parent="TextAppearance.Material3.HeadlineLarge.Emphasized">
+        <item name="android:textSize">36sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+
+    <!-- 收起态标题：比展开态小一档，但仍比正文重 -->
+    <style name="TextAppearance.MediaWidget.TopBar" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">20sp</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+
+    <style name="Widget.MediaWidget.PillButton" parent="Widget.Material3.Button">
+        <item name="cornerRadius">28dp</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+</resources>

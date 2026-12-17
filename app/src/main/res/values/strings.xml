@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MediaWidget</string>
+
+    <string name="widget_user_label">我的视频 4x2</string>
+    <string name="widget_user_desc">选择一段视频，自动转换成 4x2 动画在桌面播放</string>
+    <string name="widget_user_hint">点按选择视频</string>
+    <string name="widget_user_square_label">我的视频 2x2</string>
+    <string name="widget_user_square_desc">选择一段视频，自动转换成 2x2 动画在桌面播放</string>
+
+    <string name="config_title">我的视频小组件</string>
+    <string name="config_empty">还没有选择视频。选择后拖动两端截取循环片段，再转换成桌面动画。</string>
+    <string name="config_current_ok">当前视频：%1$s\n可以重新选择或调整截取片段。</string>
+    <string name="config_current_stale">当前视频：%1$s\n原视频已无法访问，如需调整片段请重新选择。</string>
+    <string name="config_generating">正在生成动画，请稍候…</string>
+    <string name="config_progress">正在处理 %1$d / %2$d 帧</string>
+    <string name="config_done">完成：%1$d 帧，文件 %2$d KB（%3$s，耗时 %4$.1f 秒）\n即将返回桌面</string>
+    <string name="config_failed">生成失败：%1$s</string>
+    <string name="config_pick">选择视频</string>
+    <string name="config_pick_title">选择视频</string>
+    <string name="config_repick">重新选择视频</string>
+    <string name="config_no_picker">这台设备没有可用的视频选择器</string>
+    <string name="config_no_widget">缺少小组件 ID，请从桌面重新打开</string>
+
+    <string name="config_start_title">截取片段</string>
+    <string name="config_start_hint">拖动两端选择片段（最长 20 秒），然后点「生成动画」。</string>
+    <string name="config_range_value">%1$s – %2$s · 片段 %3$.1f 秒 · 约 %4$d 帧</string>
+    <string name="config_start_whole">整段视频（%1$s），从头开始</string>
+    <string name="config_generate">生成动画</string>
+    <string name="config_picked">已选择：%1$s</string>
+    <string name="config_picked_nodur">已选择：%1$s\n无法读取时长，将从开头生成。</string>
+
+    <string name="config_crop_title">裁切画幅</string>
+    <string name="config_preview_title">截取预览</string>
+    <string name="config_crop_reset">重置取景</string>
+    <string name="config_preview_range">%1$s – %2$s · 循环 %3$.1f 秒（无声预览）</string>
+    <string name="config_preview_paused">%1$s – %2$s · 已暂停</string>
+    <string name="config_preview_play">播放预览</string>
+    <string name="config_preview_pause">暂停预览</string>
+    <string name="config_preview_failed">无法预览该视频，但生成不受影响</string>
+    <string name="config_preview_crop_hint">拖动方框选择保留区域。框的比例和桌面小组件一致；画面比例不一致时，框只能沿被裁掉的那一边移动。</string>
+
+    <string name="config_version">v6.12</string>
+
+    <string name="config_subtitle">选一段视频，拖动两端截取循环片段，转换成桌面动画</string>
+    <string name="config_back">返回</string>
+    <string name="config_footer">Produced by A.P.D.,Roscaelifer</string>
+</resources>

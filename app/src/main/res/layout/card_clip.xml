@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+            <com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+                android:id="@+id/config_start_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                app:cardCornerRadius="28dp"
+                app:cardElevation="0dp"
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/config_start_title"
+                        android:textAppearance="@style/TextAppearance.Material3.TitleMedium.Emphasized"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <!-- 操作提示：从原来的「已选择」文案里拆出来，固定显示在板块标题下方 -->
+                    <TextView
+                        android:id="@+id/config_start_hint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:lineSpacingExtra="2dp"
+                        android:text="@string/config_start_hint"
+                        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <TextView
+                        android:id="@+id/config_start_value"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <!-- 双滑块：左拇指=片段起点，右拇指=片段终点，中间即循环片段 -->
+                    <com.google.android.material.slider.RangeSlider
+                        android:id="@+id/config_start_slider"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:stepSize="0.5"
+                        android:valueFrom="0"
+                        android:valueTo="1"
+                        app:labelBehavior="gone"
+                        app:minSeparation="0.5dp"
+                        app:values="@array/config_range_default" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/config_generate"
+                        style="@style/Widget.MediaWidget.PillButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/config_generate"
+                        android:textAppearance="@style/TextAppearance.Material3.TitleMedium.Emphasized"
+                        app:icon="@android:drawable/ic_media_play"
+                        app:iconGravity="textStart"
+                        app:iconPadding="12dp" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- widget 圆角容器。RemoteViews 不能用 MaterialCardView，
+     所以用 shape 背景 + clipToOutline 达到同样的圆角效果。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#000000" />
+    <corners android:radius="24dp" />
+</shape>

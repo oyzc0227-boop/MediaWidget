@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- RangeSlider 的初始双拇指位置（起点/终点），运行时会被视频时长覆盖 -->
+    <array name="config_range_default">
+        <item>0.0</item>
+        <item>1.0</item>
+    </array>
+</resources>

@@ -1,0 +1,26 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# ── 签名材料与口令：一律不进版本库 ──────────────────────────
+# gradle.properties 里只放路径/别名等非机密项，模板见 gradle.properties.example
+gradle.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pk8
+*.pem
+*.key
+
+# ── 自动生成的签名材料 ──────────────────────────
+.signing/

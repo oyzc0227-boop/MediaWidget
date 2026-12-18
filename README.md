@@ -46,6 +46,7 @@ app/src/main/java/com/apd/mediawidget/
   SequentialVideoDecoder.java   顺序解码
   AnimatedWebpWriter.java       流式写动画 WebP
   AboutActivity.java            关于页面
+  LicenseActivity.java          许可证文本查看页
   WidgetStateStore.java         小组件状态持久化
   UserVideoWidget.java          4x2 小组件
   UserVideoSquareWidget.java    2x2 小组件
@@ -55,12 +56,15 @@ app/src/main/java/com/apd/mediawidget/
 
 ## 版本
 
-当前版本 **v6.15**（versionCode 25），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
+当前版本 **v6.16**（versionCode 26），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
 
 ## License
 
 - 图标文件（`app/src/main/res/mipmap*/ic_launcher*.png` 等）与 “A.P.D.,Roscaelifer” 字样归
   **上海米哈游网络科技股份有限公司（miHoYo Co.,Ltd.）** 版权所有，不适用 AGPL。
-- 其余部分以 **GNU AGPL-3.0-or-later** 开源。
+- 其余原创部分 © 2026 `oyzc0227-boop`，以 **GNU AGPL-3.0-or-later** 开源。
+- 第三方组件（AndroidX、Material、Kotlin 等）仍适用各自许可证，清单见
+  [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)；Apache-2.0 全文见
+  [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)。
 
 完整说明见 [NOTICE](NOTICE)，许可证全文见 [LICENSE](LICENSE)。

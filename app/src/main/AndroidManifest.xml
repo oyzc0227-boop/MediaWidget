@@ -25,6 +25,12 @@
             android:label="@string/about_title"
             android:theme="@style/Theme.MediaWidget" />
 
+        <activity
+            android:name=".LicenseActivity"
+            android:exported="false"
+            android:label="@string/license_activity_label"
+            android:theme="@style/Theme.MediaWidget" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

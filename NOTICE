@@ -1,4 +1,4 @@
-MediaWidget is dual-licensed by component:
+MediaWidget is licensed by component:
 
 1. Icon files (the launcher icon and its foreground/round variants, i.e. the
    files matched, relative to the repository root, by the following
@@ -16,10 +16,14 @@ MediaWidget is dual-licensed by component:
    from the AGPL-3.0-or-later license below and may not be reused, modified,
    or redistributed without the permission of the copyright holder.
 
-2. All other parts of this project are free software: you can redistribute
-   them and/or modify them under the terms of the GNU Affero General Public
-   License as published by the Free Software Foundation, either version 3 of
-   the License, or (at your option) any later version.
+2. All other original parts of this project are:
+
+       Copyright (C) 2026 oyzc0227-boop
+
+   and are free software: you can redistribute them and/or modify them under
+   the terms of the GNU Affero General Public License as published by the Free
+   Software Foundation, either version 3 of the License, or (at your option)
+   any later version.
 
    This program is distributed in the hope that it will be useful, but WITHOUT
    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
@@ -29,4 +33,10 @@ MediaWidget is dual-licensed by component:
    You should have received a copy of the GNU Affero General Public License
    along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+3. Third-party components and assets remain under their own licenses. See
+   THIRD-PARTY-NOTICES.md for the component list and LICENSES/Apache-2.0.txt
+   for the Apache License, Version 2.0 text. This notice does not alter their
+   terms or copyright notices.
+
 The full text of the GNU Affero General Public License version 3 is in LICENSE.
+The license texts are also bundled in the APK under assets/licenses/.

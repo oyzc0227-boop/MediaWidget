@@ -37,9 +37,20 @@ public class AboutActivity extends AppCompatActivity {
                 v -> openUrl(R.string.about_developer_url));
         findViewById(R.id.about_repo).setOnClickListener(
                 v -> openUrl(R.string.about_repo_url));
+        findViewById(R.id.about_license_link).setOnClickListener(
+                v -> openAsset(R.string.license_title_agpl, "licenses/AGPL-3.0.txt"));
+        findViewById(R.id.about_third_party_link).setOnClickListener(
+                v -> openAsset(R.string.license_title_third_party,
+                        "licenses/THIRD-PARTY-NOTICES.txt"));
 
         TextView versionView = findViewById(R.id.about_version);
-        versionView.setText(getString(R.string.about_version, appVersionName(), appVersionCode()));
+        final String versionName = appVersionName();
+        versionView.setText(getString(R.string.about_version, versionName, appVersionCode()));
+
+        TextView sourceView = findViewById(R.id.about_source);
+        sourceView.setText(getString(R.string.about_source_link, versionName));
+        sourceView.setOnClickListener(
+                v -> openUrl(getString(R.string.about_source_url, versionName)));
     }
 
     private String appVersionName() {
@@ -68,13 +79,23 @@ public class AboutActivity extends AppCompatActivity {
     }
 
     private void openUrl(int stringRes) {
-        Intent intent = new Intent(Intent.ACTION_VIEW,
-                Uri.parse(getString(stringRes)));
+        openUrl(getString(stringRes));
+    }
+
+    private void openUrl(String url) {
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
         try {
             startActivity(intent);
         } catch (ActivityNotFoundException e) {
             Toast.makeText(this, R.string.about_open_failed, Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private void openAsset(int titleRes, String assetPath) {
+        Intent intent = new Intent(this, LicenseActivity.class)
+                .putExtra(LicenseActivity.EXTRA_TITLE, getString(titleRes))
+                .putExtra(LicenseActivity.EXTRA_ASSET, assetPath);
+        startActivity(intent);
     }
 
     /** 与配置页一致：内容延伸到手势条下方，只在滚动内容末尾给导航栏留位置。 */

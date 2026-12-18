@@ -304,7 +304,6 @@ public class WidgetConfigActivity extends AppCompatActivity {
         cropX = WidgetStateStore.cropX(this, widgetId);
         cropY = WidgetStateStore.cropY(this, widgetId);
         cropScale = WidgetStateStore.cropScale(this, widgetId);
-        ((TextView) findViewById(R.id.config_version)).setText(getString(R.string.config_version));
 
         // 升级自 v4.0 时，把旧的全局配置迁到按实例存储
         WidgetStateStore.migrateLegacyIfNeeded(this);

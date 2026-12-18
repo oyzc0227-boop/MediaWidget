@@ -33,7 +33,10 @@ public class AboutActivity extends AppCompatActivity {
         setupInsets();
 
         findViewById(R.id.about_back).setOnClickListener(v -> finish());
-        findViewById(R.id.about_repo).setOnClickListener(v -> openRepository());
+        findViewById(R.id.about_developer).setOnClickListener(
+                v -> openUrl(R.string.about_developer_url));
+        findViewById(R.id.about_repo).setOnClickListener(
+                v -> openUrl(R.string.about_repo_url));
 
         TextView versionView = findViewById(R.id.about_version);
         versionView.setText(getString(R.string.about_version, appVersionName(), appVersionCode()));
@@ -64,9 +67,9 @@ public class AboutActivity extends AppCompatActivity {
         }
     }
 
-    private void openRepository() {
+    private void openUrl(int stringRes) {
         Intent intent = new Intent(Intent.ACTION_VIEW,
-                Uri.parse(getString(R.string.about_repo_url)));
+                Uri.parse(getString(stringRes)));
         try {
             startActivity(intent);
         } catch (ActivityNotFoundException e) {

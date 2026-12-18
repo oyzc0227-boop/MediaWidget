@@ -77,7 +77,7 @@
             android:paddingHorizontal="16dp"
             android:paddingBottom="16dp">
 
-            <!-- 展开态大标题 + 版本号：位于返回键下方一排，滚动时整体淡出 -->
+            <!-- 展开态大标题：位于返回键下方一排，滚动时整体淡出 -->
             <LinearLayout
                 android:id="@+id/config_title_row"
                 android:layout_width="match_parent"
@@ -92,18 +92,6 @@
                     android:text="@string/config_title"
                     android:textAppearance="@style/TextAppearance.MediaWidget.Display"
                     android:textColor="?attr/colorOnSurface" />
-
-                <!-- 版本号：跟原标题下方那串版本说明同字号，底部与大标题对齐 -->
-                <TextView
-                    android:id="@+id/config_version"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="bottom"
-                    android:layout_marginStart="8dp"
-                    android:layout_marginBottom="2dp"
-                    android:text="@string/config_version"
-                    android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
 
             </LinearLayout>
 

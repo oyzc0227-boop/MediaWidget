@@ -16,7 +16,7 @@ Android 的 `RemoteViews` 只接受白名单内的 View，没有 Surface 类，�
 - **生成动画**：解码 + 编码双线程流水线，生成时显示转圈
 - **响应式布局**：横屏自动变成左右两栏，转屏不丢当前选中的视频
 - **沉浸式 UI**：edge-to-edge、透明手势条，标题随滚动从大变小
-- **关于页面**：显示软件名称、版本、开发者、仓库地址和开源协议
+- **关于页面**：显示软件名称、版本、开发者（GitHub 头像与主页链接）、仓库地址和开源协议
 
 ## 构建
 
@@ -55,7 +55,7 @@ app/src/main/java/com/apd/mediawidget/
 
 ## 版本
 
-当前版本 **v6.14**（versionCode 24），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
+当前版本 **v6.15**（versionCode 25），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
 
 ## License
 

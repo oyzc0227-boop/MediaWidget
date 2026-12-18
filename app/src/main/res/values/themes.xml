@@ -18,6 +18,10 @@
 
     <style name="ShapeAppearance.MediaWidget.ExtraLarge" parent="ShapeAppearance.Material3.Corner.ExtraLarge" />
     <style name="ShapeAppearance.MediaWidget.Large" parent="ShapeAppearance.Material3.Corner.Large" />
+    <style name="ShapeAppearanceOverlay.MediaWidget.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
 
     <style name="Theme.MediaWidget.Fullscreen" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:windowFullscreen">true</item>

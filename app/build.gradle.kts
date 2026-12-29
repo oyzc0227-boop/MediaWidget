@@ -21,14 +21,14 @@ val mwKeyPass = secret("MW_KEY_PASSWORD") ?: ""
 android {
     namespace = "com.apd.mediawidget"
     compileSdkPreview = "Dev"
-    buildToolsVersion = "38.0.0-rc1"
+    buildToolsVersion = "38.0.0-rc2"
 
     defaultConfig {
         applicationId = "com.apd.mediawidget"
         minSdk = 26
         targetSdk = 37
-        versionCode = 26
-        versionName = "6.16"
+        versionCode = 27
+        versionName = "6.17"
     }
 
     signingConfigs {

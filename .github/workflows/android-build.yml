@@ -36,13 +36,13 @@ jobs:
           [ -d "$SDK/latest" ] || ln -s "$(ls -d "$SDK"/*/ | head -1)" "$SDK/latest"
           yes | "$SDK/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
           "$SDK/latest/bin/sdkmanager" --channel=3 \
-            "platforms;android-38.0-beta1" \
-            "build-tools;38.0.0-rc1" \
+            "platforms;android-38.0-beta2" \
+            "build-tools;38.0.0-rc2" \
             "platform-tools"
           # compileSdkPreview = "Dev" 需要 platforms/android-Dev，
-          # 但 sdkmanager 只提供 android-38.0-beta1，这里按本地同样的方式复制并改名。
-          cp -a "$ANDROID_HOME/platforms/android-38.0-beta1" "$ANDROID_HOME/platforms/android-Dev"
-          sed -i 's#platforms;android-38.0-beta1#platforms;android-Dev#' \
+          # 但 sdkmanager 只提供 android-38.0-beta2，这里按本地同样的方式复制并改名。
+          cp -a "$ANDROID_HOME/platforms/android-38.0-beta2" "$ANDROID_HOME/platforms/android-Dev"
+          sed -i 's#platforms;android-38.0-beta2#platforms;android-Dev#' \
             "$ANDROID_HOME/platforms/android-Dev/package.xml"
 
       - name: Cache Gradle

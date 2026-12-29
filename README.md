@@ -20,7 +20,7 @@ Android 的 `RemoteViews` 只接受白名单内的 View，没有 Surface 类，�
 
 ## 构建
 
-需要 JDK 21+、Android SDK（compileSdk 为预览版 `Dev`，targetSdk 37）、build-tools `38.0.0-rc1`。
+需要 JDK 21+、Android SDK（compileSdk 为预览版 `Dev`，targetSdk 37）、build-tools `38.0.0-rc2`。
 
 ```bash
 ./gradlew assembleRelease
@@ -56,7 +56,7 @@ app/src/main/java/com/apd/mediawidget/
 
 ## 版本
 
-当前版本 **v6.16**（versionCode 26），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
+当前版本 **v6.17**（versionCode 27），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
 
 ## License
 

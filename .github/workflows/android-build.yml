@@ -54,6 +54,11 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-${{ runner.os }}-
 
+      - name: Configure Gradle memory
+        run: |
+          mkdir -p "$HOME/.gradle"
+          echo "org.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8" >> "$HOME/.gradle/gradle.properties"
+
       - name: Decode signing keystore
         env:
           MW_KEYSTORE_B64: ${{ secrets.MW_KEYSTORE_B64 }}

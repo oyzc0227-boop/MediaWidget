@@ -17,6 +17,7 @@ Android 的 `RemoteViews` 只接受白名单内的 View，没有 Surface 类，�
 - **响应式布局**：横屏自动变成左右两栏，转屏不丢当前选中的视频
 - **沉浸式 UI**：edge-to-edge、透明手势条，标题随滚动从大变小
 - **关于页面**：显示软件名称、版本、开发者（GitHub 头像与主页链接）、仓库地址和开源协议
+- **界面技术栈**：配置页保持 Java + XML；关于页和许可证页使用 Kotlin + Jetpack Compose
 
 ## 构建
 
@@ -45,8 +46,10 @@ app/src/main/java/com/apd/mediawidget/
   FrameExtractor.java           抽帧与片段参数（最长 20 秒）
   SequentialVideoDecoder.java   顺序解码
   AnimatedWebpWriter.java       流式写动画 WebP
-  AboutActivity.java            关于页面
-  LicenseActivity.java          许可证文本查看页
+  AboutActivity.kt             关于页面（Kotlin + Compose）
+  LicenseActivity.kt           许可证文本查看页（Kotlin + Compose）
+  PageScaffold.kt              Compose 页面骨架
+  MediaWidgetTheme.kt          Compose 主题
   WidgetStateStore.java         小组件状态持久化
   UserVideoWidget.java          4x2 小组件
   UserVideoSquareWidget.java    2x2 小组件
@@ -56,7 +59,7 @@ app/src/main/java/com/apd/mediawidget/
 
 ## 版本
 
-当前版本 **v6.17**（versionCode 27），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
+当前版本 **v6.18**（versionCode 28），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
 
 ## License
 

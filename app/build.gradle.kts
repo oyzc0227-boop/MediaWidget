@@ -1,5 +1,6 @@
 plugins {
     id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 // 签名材料放在项目外，避免误提交。
@@ -27,8 +28,8 @@ android {
         applicationId = "com.apd.mediawidget"
         minSdk = 26
         targetSdk = 37
-        versionCode = 27
-        versionName = "6.17"
+        versionCode = 28
+        versionName = "6.18"
     }
 
     signingConfigs {
@@ -65,10 +66,19 @@ android {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
+
+    buildFeatures {
+        compose = true
+    }
 }
 
 dependencies {
     implementation("androidx.appcompat:appcompat:1.8.0")
     // Material 3 Expressive 组件（LoadingIndicator / RangeSlider / Shape / 弹簧动效）
     implementation("com.google.android.material:material:1.14.0")
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    implementation("androidx.activity:activity-compose:1.13.1")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
 }

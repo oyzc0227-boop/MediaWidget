@@ -23,6 +23,10 @@ Android 的 `RemoteViews` 只接受白名单内的 View，没有 Surface 类，�
 
 需要 JDK 21+、Android SDK（compileSdk 为预览版 `Dev`，targetSdk 37）、build-tools `38.0.0-rc2`。
 
+`compileSdkPreview` 会让 AGP 自动给 APK 加 `android:testOnly="true"`，发布的构建必须在
+Gradle 属性中设置 `android.injected.testOnly=false`（模板见 `gradle.properties.example`，
+CI 也已显式配置）；否则 `adb install` 会报 `INSTALL_FAILED_TEST_ONLY`。
+
 ```bash
 ./gradlew assembleRelease
 ```
@@ -59,7 +63,7 @@ app/src/main/java/com/apd/mediawidget/
 
 ## 版本
 
-当前版本 **v6.18**（versionCode 28），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
+当前版本 **v6.19**（versionCode 29），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
 
 ## License
 

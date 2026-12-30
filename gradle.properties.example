@@ -8,3 +8,6 @@ MW_KEY_ALIAS=a19
 org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
 android.useAndroidX=true
 android.nonTransitiveRClass=true
+# compileSdkPreview 会让 AGP 自动注入 android:testOnly="true"；发布包必须显式关闭，
+# 否则会出现 INSTALL_FAILED_TEST_ONLY。
+android.injected.testOnly=false

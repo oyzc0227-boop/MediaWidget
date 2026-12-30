@@ -58,6 +58,7 @@ jobs:
         run: |
           mkdir -p "$HOME/.gradle"
           echo "org.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8" >> "$HOME/.gradle/gradle.properties"
+          echo "android.injected.testOnly=false" >> "$HOME/.gradle/gradle.properties"
 
       - name: Decode signing keystore
         env:
@@ -76,6 +77,16 @@ jobs:
           MW_KEY_ALIAS: ${{ secrets.MW_KEY_ALIAS }}
           MW_KEY_PASSWORD: ${{ secrets.MW_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --stacktrace
+
+      - name: Verify APK is not test-only
+        run: |
+          AAPT="$ANDROID_HOME/build-tools/38.0.0-rc2/aapt"
+          BADGING=$("$AAPT" dump badging app/build/outputs/apk/release/app-release.apk)
+          echo "$BADGING" | head -n 1
+          if echo "$BADGING" | grep -Eq "testOnly='(true|-1)'"; then
+            echo "::error::Release APK is marked testOnly=true"
+            exit 1
+          fi
 
       - name: Remove signing keystore
         if: always()

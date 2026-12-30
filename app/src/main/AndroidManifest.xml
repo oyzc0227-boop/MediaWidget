@@ -3,6 +3,14 @@
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Android 11+ 包可见性：widget 需要查询桌面 launcher，才能把 FileProvider URI 授权给它 -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+    </queries>
+
     <application
         android:name=".MediaWidgetApp"
         android:allowBackup="true"

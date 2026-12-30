@@ -173,14 +173,20 @@ public class UserVideoWidget extends AppWidgetProvider {
 
     static void grantToLaunchers(Context context, Uri uri) {
         Intent probe = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+        int granted = 0;
         for (android.content.pm.ResolveInfo ri
                 : context.getPackageManager().queryIntentActivities(probe, 0)) {
             try {
                 context.grantUriPermission(ri.activityInfo.packageName, uri,
                         Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                granted++;
+                Log.d(TAG, "granted " + uri + " to " + ri.activityInfo.packageName);
             } catch (Throwable t) {
                 Log.w(TAG, "grant failed: " + ri.activityInfo.packageName, t);
             }
+        }
+        if (granted == 0) {
+            Log.w(TAG, "no home launcher visible; URI grant not issued");
         }
     }
 }

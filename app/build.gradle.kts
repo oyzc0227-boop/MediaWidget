@@ -28,8 +28,8 @@ android {
         applicationId = "com.apd.mediawidget"
         minSdk = 26
         targetSdk = 37
-        versionCode = 32
-        versionName = "6.22"
+        versionCode = 33
+        versionName = "6.23"
     }
 
     signingConfigs {

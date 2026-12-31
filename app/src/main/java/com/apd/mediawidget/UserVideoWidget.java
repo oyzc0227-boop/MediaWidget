@@ -29,6 +29,10 @@ import java.lang.reflect.Method;
  *
  * 多实例：所有状态都按 widgetId 分开存（见 WidgetStateStore），
  * 桌面上放几个实例就各播各的，重新选定某个实例时只下发那一个。
+ *
+ * 渲染顺序：默认优先旧动画 WebP（30fps、原画质）；桌面不播放 WebP 动画时，
+ * 在「关于」页开启 RemoteCompose 兼容模式。RemoteCompose 路径只作为显式
+ * 兼容模式或 WebP 准备失败时的回退，不能再自动探测桌面是否真的在播放 WebP。
  */
 public class UserVideoWidget extends AppWidgetProvider {
 
@@ -128,17 +132,19 @@ public class UserVideoWidget extends AppWidgetProvider {
         // v4.0 → v4.2 的一次性配置迁移（已迁移则立即返回）
         WidgetStateStore.migrateLegacyIfNeeded(context);
 
-        // Android 17+：优先用宿主侧 RemoteCompose 播放帧序列；不支持的
-        // 片段 / 宿主或任何构建异常都会自动回退到下面的旧动画 WebP 路径。
-        if (renderWithRemoteCompose(context, mgr, widgetId)) {
-            Log.i(TAG, "widget " + widgetId + " rendered with RemoteCompose");
+        // 兼容模式：Android 17+ 优先使用宿主侧 RemoteCompose；文档构建失败
+        // 时仍会回到下面的旧动画 WebP 路径。
+        boolean compatMode = PlaybackSettings.useRemoteCompose(context);
+        if (compatMode && renderWithRemoteCompose(context, mgr, widgetId)) {
+            Log.i(TAG, "widget " + widgetId + " rendered with RemoteCompose (compat mode)");
             return;
         }
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_user);
 
         boolean shown = false;
-        if (WidgetStateStore.hasContent(context, widgetId)) {
+        boolean hasContent = WidgetStateStore.hasContent(context, widgetId);
+        if (hasContent) {
             File file = WidgetStateStore.file(context, widgetId);
             if (file != null && file.exists()) {
                 try {
@@ -160,6 +166,15 @@ public class UserVideoWidget extends AppWidgetProvider {
             // 还没配置：显示提示，点按进入配置页
             views.setViewVisibility(R.id.user_hint, View.VISIBLE);
             views.setViewVisibility(R.id.user_image, View.GONE);
+        }
+
+        // WebP 准备/授权失败时，RemoteCompose 仍可读取 App 私有文件并直接生成文档；
+        // 兼容模式关闭时，这个分支是唯一自动回退入口。桌面把 WebP 静帧显示出来
+        // 无法被应用探测，那种情况需要用户手动开启兼容模式。
+        if (!shown && hasContent && !compatMode
+                && renderWithRemoteCompose(context, mgr, widgetId)) {
+            Log.i(TAG, "widget " + widgetId + " rendered with RemoteCompose (fallback)");
+            return;
         }
 
         // 点击进入配置页（重新选片 / 调整起始位置）。

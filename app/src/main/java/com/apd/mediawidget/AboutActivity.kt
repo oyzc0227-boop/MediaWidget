@@ -30,8 +30,11 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,12 +56,21 @@ class AboutActivity : ComponentActivity() {
         val versionName = appVersionName()
         val versionCode = appVersionCode()
         setContent {
+            val useRemoteCompose = remember {
+                mutableStateOf(PlaybackSettings.useRemoteCompose(this@AboutActivity))
+            }
             MediaWidgetTheme {
                 AboutScreen(
                     versionName = versionName,
                     versionCode = versionCode,
+                    useRemoteCompose = useRemoteCompose.value,
                     onBack = { finish() },
                     onOpenUrl = { openUrl(it) },
+                    onUseRemoteComposeChange = { enabled ->
+                        PlaybackSettings.setUseRemoteCompose(applicationContext, enabled)
+                        useRemoteCompose.value = enabled
+                        Thread { UserVideoWidget.refreshAll(applicationContext) }.start()
+                    },
                     onOpenLicense = {
                         openLicense(R.string.license_title_agpl, "licenses/AGPL-3.0.txt")
                     },
@@ -111,8 +123,10 @@ class AboutActivity : ComponentActivity() {
 private fun AboutScreen(
     versionName: String,
     versionCode: Long,
+    useRemoteCompose: Boolean,
     onBack: () -> Unit,
     onOpenUrl: (String) -> Unit,
+    onUseRemoteComposeChange: (Boolean) -> Unit,
     onOpenLicense: () -> Unit,
     onOpenThirdParty: () -> Unit,
 ) {
@@ -167,7 +181,53 @@ private fun AboutScreen(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 24.dp),
+                .padding(top = 20.dp),
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            ),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+            ) {
+                SectionLabel(stringResource(R.string.about_render_label))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.about_render_switch),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = stringResource(R.string.about_render_desc),
+                            modifier = Modifier.padding(top = 4.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = useRemoteCompose,
+                        onCheckedChange = onUseRemoteComposeChange,
+                        enabled = Build.VERSION.SDK_INT >= 36,
+                        modifier = Modifier.padding(start = 16.dp),
+                    )
+                }
+            }
+        }
+
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
             shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,

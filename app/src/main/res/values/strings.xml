@@ -40,7 +40,7 @@
     <string name="config_preview_failed">无法预览该视频，但生成不受影响</string>
     <string name="config_preview_crop_hint">拖动方框选择保留区域。框的比例和桌面小组件一致；画面比例不一致时，框只能沿被裁掉的那一边移动。</string>
 
-    <string name="config_version">v6.22</string>
+    <string name="config_version">v6.23</string>
 
     <string name="config_subtitle">选一段视频，拖动两端截取循环片段，转换成桌面动画</string>
     <string name="config_back">返回</string>
@@ -53,6 +53,9 @@
     <string name="about_developer_url">https://github.com/oyzc0227-boop</string>
     <string name="about_repo_label">仓库地址</string>
     <string name="about_repo_url">https://github.com/oyzc0227-boop/MediaWidget</string>
+    <string name="about_render_label">组件播放</string>
+    <string name="about_render_switch">RemoteCompose 兼容模式</string>
+    <string name="about_render_desc">默认使用动画 WebP（30fps、原画质）。仅在 Android 16+ 且桌面不播放 WebP 动画时开启；兼容模式使用 RemoteCompose（最高约 20fps，约 1 秒内片段可保持，画质低于 WebP），切换后会刷新所有组件。</string>
     <string name="about_source_link">查看 v%1$s 源码</string>
     <string name="about_source_url">https://github.com/oyzc0227-boop/MediaWidget/tree/v%1$s</string>
     <string name="about_license_label">开源协议</string>

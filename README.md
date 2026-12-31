@@ -16,7 +16,7 @@ Android 的 `RemoteViews` 只接受白名单内的 View，没有 Surface 类，�
 - **生成动画**：解码 + 编码双线程流水线，生成时显示转圈
 - **响应式布局**：横屏自动变成左右两栏，转屏不丢当前选中的视频
 - **沉浸式 UI**：edge-to-edge、透明手势条，标题随滚动从大变小
-- **小组件渲染**：Android 16+ 优先使用 RemoteCompose 宿主侧动画；旧系统、长片段或构建失败自动回退到 RemoteViews + 动画 WebP
+- **小组件渲染**：默认使用动画 WebP（30fps、原画质）；若桌面不播放 WebP 动画，可在「关于」页开启 RemoteCompose 兼容模式
 - **关于页面**：显示软件名称、版本、开发者（GitHub 头像与主页链接）、仓库地址和开源协议
 - **界面技术栈**：配置页保持 Java + XML；关于页和许可证页使用 Kotlin + Jetpack Compose
 
@@ -54,6 +54,7 @@ app/src/main/java/com/apd/mediawidget/
   AboutActivity.kt             关于页面（Kotlin + Compose）
   RemoteComposeWidgetHost.kt   RemoteCompose 小组件桥接（API 36+）
   RemoteComposeVideoPlan.kt    RemoteCompose 播放帧计划
+  PlaybackSettings.java        渲染方式偏好（WebP 优先 / 兼容模式）
   AnimatedWebpFrames.kt        动画 WebP 帧解析
   LicenseActivity.kt           许可证文本查看页（Kotlin + Compose）
   PageScaffold.kt              Compose 页面骨架
@@ -67,14 +68,19 @@ app/src/main/java/com/apd/mediawidget/
 
 ## 小组件渲染
 
-Android 16+（API 36+）优先使用 RemoteCompose 在宿主侧播放抽样帧，帧数、分辨率和
-位图内存受限；旧系统、长片段或 RemoteCompose 构建失败时自动回退到
-RemoteViews + 动画 WebP。RemoteCompose 路径用连续时钟驱动，并把抽样帧拼成
-一张 sprite sheet 按子矩形绘制，避免逐帧切换 view 带来的布局和过渡闪烁。
+默认走旧的动画 WebP 路径：桌面用 `AnimatedImageDrawable` 播放文件，保留
+30fps 和 4x2 1200×600 / 2x2 600×600 的原画质。桌面是否真的播放动画 WebP
+无法由 App 查询；如果只显示首帧，可在「关于」页开启 RemoteCompose 兼容模式。
+
+兼容模式在 Android 16+（API 36+）使用 RemoteCompose 在宿主侧播放抽样帧，
+目标最高约 20fps；帧数、分辨率和位图内存受限，当前 RemoteCompose 帧尺寸下
+1 秒级片段才能保持 20fps，更长片段会按画质优先降低帧率。RemoteCompose 路径
+用连续时钟驱动，并把抽样帧拼成一张 sprite sheet 按子矩形绘制。WebP 准备或
+授权失败时也会自动尝试 RemoteCompose。
 
 ## 版本
 
-当前版本 **v6.22**（versionCode 32），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
+当前版本 **v6.23**（versionCode 33），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
 
 ## License
 

@@ -9,8 +9,13 @@ import kotlin.math.sqrt
 /**
  * Turns the generated animated WebP into a small set of still frames suitable for
  * RemoteCompose. The RemoteCompose player keeps every embedded bitmap in memory
- * (about 20 MB per player), so frames are downscaled and sampled instead of
+ * (20 MB per player), so frames are downscaled and sampled instead of
  * shipping all 30 fps frames at full 1200x600 resolution.
+ *
+ * The fallback path targets up to 20 fps. At the current RemoteCompose frame
+ * size that only holds for clips of roughly one second; longer clips keep the
+ * frame size and lower the frame rate because the 20 MB player limit makes
+ * 20 fps at full res impossible.
  */
 internal class RemoteComposeVideoPlan private constructor(
     val file: File,
@@ -24,10 +29,14 @@ internal class RemoteComposeVideoPlan private constructor(
     companion object {
         private const val TARGET_AREA = 180_000
         private const val MEMORY_BUDGET = 14L * 1024 * 1024
-        private const val MAX_FPS = 10f
+        private const val MAX_FPS = 20f
         private const val MIN_FPS = 5f
-        /** PNG payloads are larger than WebP; keep the document comfortably small. */
-        private const val MAX_FRAMES = 16
+        /**
+         * 20 frames is enough for ~1 second at 20 fps. 2 seconds would need 40
+         * frames, which cannot fit at the current frame resolution (and would
+         * also make the PNG document larger).
+         */
+        private const val MAX_FRAMES = 20
 
         fun create(context: Context, widgetId: Int): RemoteComposeVideoPlan? {
             val file = WidgetStateStore.file(context, widgetId) ?: return null

@@ -28,8 +28,8 @@ android {
         applicationId = "com.apd.mediawidget"
         minSdk = 26
         targetSdk = 37
-        versionCode = 29
-        versionName = "6.19"
+        versionCode = 30
+        versionName = "6.20"
     }
 
     signingConfigs {
@@ -81,4 +81,11 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.remote:remote-core:1.0.0-alpha21")
+    implementation("androidx.compose.remote:remote-creation-core:1.0.0-alpha21")
+    implementation("androidx.compose.remote:remote-creation-android:1.0.0-alpha21")
+    implementation("androidx.compose.remote:remote-creation-compose:1.0.0-alpha21") {
+        exclude(group = "androidx.compose.remote", module = "remote-testing")
+        exclude(group = "androidx.compose.remote", module = "remote-creation")
+    }
 }

@@ -6,6 +6,9 @@
 -keep class com.apd.mediawidget.WidgetConfigActivity { *; }
 -keep class com.apd.mediawidget.MediaWidgetApp { *; }
 
+# 旧 provider 通过反射按 API 版本调用 RemoteCompose 桥接类
+-keep class com.apd.mediawidget.RemoteComposeWidgetHost { *; }
+
 # Material 组件里有引用但没有直接调用的反射点
 -keep class com.google.android.material.** { *; }
 -dontwarn com.google.android.material.**

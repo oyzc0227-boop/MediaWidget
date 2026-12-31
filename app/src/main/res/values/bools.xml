@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- RemoteCompose widget support is enabled only from Android 16 (API 36). -->
+    <bool name="remote_compose_widget_host_enabled">false</bool>
+</resources>

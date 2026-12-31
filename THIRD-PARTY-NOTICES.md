@@ -8,7 +8,7 @@ respective copyright holders.
 This file covers third-party components only. The project license and the
 miHoYo-owned icon/attribution carve-out are described in `NOTICE`.
 
-## AndroidX (Android Jetpack, Compose, and related libraries)
+## AndroidX (Android Jetpack, Compose, RemoteCompose, and related libraries)
 
 - `androidx.activity:activity-compose:1.13.1`
 - `androidx.activity:activity-ktx:1.13.1`
@@ -38,6 +38,10 @@ miHoYo-owned icon/attribution carve-out are described in `NOTICE`.
 - `androidx.compose.material3:material3-ripple:1.5.0`
 - `androidx.compose.material:material-ripple-android:1.13.1`
 - `androidx.compose.material:material-ripple:1.13.1`
+- `androidx.compose.remote:remote-core:1.0.0-alpha21`
+- `androidx.compose.remote:remote-creation-android:1.0.0-alpha21`
+- `androidx.compose.remote:remote-creation-compose:1.0.0-alpha21`
+- `androidx.compose.remote:remote-creation-core:1.0.0-alpha21`
 - `androidx.compose.runtime:runtime-android:1.13.1`
 - `androidx.compose.runtime:runtime-annotation-android:1.13.1`
 - `androidx.compose.runtime:runtime-annotation:1.13.1`
@@ -74,8 +78,8 @@ miHoYo-owned icon/attribution carve-out are described in `NOTICE`.
 - `androidx.emoji2:emoji2:1.7.0`
 - `androidx.fragment:fragment:1.5.4`
 - `androidx.graphics:graphics-path:1.1.0`
-- `androidx.graphics:graphics-shapes-android:1.0.1`
-- `androidx.graphics:graphics-shapes:1.0.1`
+- `androidx.graphics:graphics-shapes-android:1.1.0`
+- `androidx.graphics:graphics-shapes:1.1.0`
 - `androidx.interpolator:interpolator:1.0.0`
 - `androidx.lifecycle:lifecycle-common-java8:2.10.0`
 - `androidx.lifecycle:lifecycle-common-jvm:2.10.0`
@@ -109,7 +113,9 @@ miHoYo-owned icon/attribution carve-out are described in `NOTICE`.
 - `androidx.savedstate:savedstate-ktx:1.5.0`
 - `androidx.savedstate:savedstate:1.5.0`
 - `androidx.startup:startup-runtime:1.1.1`
-- `androidx.tracing:tracing:1.2.0`
+- `androidx.tracing:tracing-android:1.3.0`
+- `androidx.tracing:tracing-ktx:1.3.0`
+- `androidx.tracing:tracing:1.3.0`
 - `androidx.transition:transition:1.5.0`
 - `androidx.vectordrawable:vectordrawable-animated:1.1.0`
 - `androidx.vectordrawable:vectordrawable:1.1.0`

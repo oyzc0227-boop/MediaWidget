@@ -16,6 +16,7 @@ Android 的 `RemoteViews` 只接受白名单内的 View，没有 Surface 类，�
 - **生成动画**：解码 + 编码双线程流水线，生成时显示转圈
 - **响应式布局**：横屏自动变成左右两栏，转屏不丢当前选中的视频
 - **沉浸式 UI**：edge-to-edge、透明手势条，标题随滚动从大变小
+- **小组件渲染**：Android 16+ 优先使用 RemoteCompose 宿主侧动画；旧系统、长片段或构建失败自动回退到 RemoteViews + 动画 WebP
 - **关于页面**：显示软件名称、版本、开发者（GitHub 头像与主页链接）、仓库地址和开源协议
 - **界面技术栈**：配置页保持 Java + XML；关于页和许可证页使用 Kotlin + Jetpack Compose
 
@@ -51,6 +52,9 @@ app/src/main/java/com/apd/mediawidget/
   SequentialVideoDecoder.java   顺序解码
   AnimatedWebpWriter.java       流式写动画 WebP
   AboutActivity.kt             关于页面（Kotlin + Compose）
+  RemoteComposeWidgetHost.kt   RemoteCompose 小组件桥接（API 36+）
+  RemoteComposeVideoPlan.kt    RemoteCompose 播放帧计划
+  AnimatedWebpFrames.kt        动画 WebP 帧解析
   LicenseActivity.kt           许可证文本查看页（Kotlin + Compose）
   PageScaffold.kt              Compose 页面骨架
   MediaWidgetTheme.kt          Compose 主题
@@ -61,9 +65,15 @@ app/src/main/java/com/apd/mediawidget/
   tools/                        构建环境辅助脚本
 ```
 
+## 小组件渲染
+
+Android 16+（API 36+）优先使用 RemoteCompose 在宿主侧播放抽样帧，帧数、分辨率和
+位图内存受限；旧系统、长片段或 RemoteCompose 构建失败时自动回退到
+RemoteViews + 动画 WebP。
+
 ## 版本
 
-当前版本 **v6.19**（versionCode 29），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
+当前版本 **v6.20**（versionCode 30），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
 
 ## License
 

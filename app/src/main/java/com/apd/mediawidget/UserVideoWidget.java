@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.util.Log;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -14,6 +15,7 @@ import android.widget.RemoteViews;
 import androidx.core.content.FileProvider;
 
 import java.io.File;
+import java.lang.reflect.Method;
 
 /**
  * 「我的视频」widget —— 播放用户自己选的视频。
@@ -126,6 +128,13 @@ public class UserVideoWidget extends AppWidgetProvider {
         // v4.0 → v4.2 的一次性配置迁移（已迁移则立即返回）
         WidgetStateStore.migrateLegacyIfNeeded(context);
 
+        // Android 17+：优先用宿主侧 RemoteCompose 播放帧序列；不支持的
+        // 片段 / 宿主或任何构建异常都会自动回退到下面的旧动画 WebP 路径。
+        if (renderWithRemoteCompose(context, mgr, widgetId)) {
+            Log.i(TAG, "widget " + widgetId + " rendered with RemoteCompose");
+            return;
+        }
+
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_user);
 
         boolean shown = false;
@@ -169,6 +178,26 @@ public class UserVideoWidget extends AppWidgetProvider {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         return PendingIntent.getActivity(context, widgetId, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /**
+     * RemoteCompose 相关类由 API 36 才加载，旧系统不解析这条 class 引用。
+     * R8 通过 proguard-rules.pro 保留 RemoteComposeWidgetHost.render 方法。
+     */
+    private static boolean renderWithRemoteCompose(Context context, AppWidgetManager mgr,
+                                                    int widgetId) {
+        if (Build.VERSION.SDK_INT < 36) {
+            return false;
+        }
+        try {
+            Class<?> cls = Class.forName("com.apd.mediawidget.RemoteComposeWidgetHost");
+            Method method = cls.getMethod("render", Context.class, AppWidgetManager.class, int.class);
+            Object result = method.invoke(null, context, mgr, widgetId);
+            return result instanceof Boolean && (Boolean) result;
+        } catch (Throwable t) {
+            Log.w(TAG, "RemoteCompose bridge failed", t);
+            return false;
+        }
     }
 
     static void grantToLaunchers(Context context, Uri uri) {

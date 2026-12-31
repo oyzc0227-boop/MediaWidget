@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-sdk tools:overrideLibrary="androidx.compose.remote.creation.compose, androidx.compose.remote.creation, androidx.compose.remote.core" />
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
@@ -81,6 +84,16 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_user_square_info" />
+        </receiver>
+
+        <!-- RemoteCompose 点击/更新辅助接收器，仅在 API 36+ 实际发出文档时使用 -->
+        <receiver
+            android:name=".RemoteComposeWidgetHost"
+            android:enabled="@bool/remote_compose_widget_host_enabled"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.compose.remote.ACTION_CLICKED" />
+            </intent-filter>
         </receiver>
 
     </application>

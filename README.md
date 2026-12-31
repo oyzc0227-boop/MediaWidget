@@ -73,7 +73,7 @@ RemoteViews + 动画 WebP。
 
 ## 版本
 
-当前版本 **v6.20**（versionCode 30），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
+当前版本 **v6.21**（versionCode 31），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
 
 ## License
 

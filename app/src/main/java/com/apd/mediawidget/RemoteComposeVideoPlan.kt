@@ -26,6 +26,8 @@ internal class RemoteComposeVideoPlan private constructor(
         private const val MEMORY_BUDGET = 14L * 1024 * 1024
         private const val MAX_FPS = 10f
         private const val MIN_FPS = 5f
+        /** PNG payloads are larger than WebP; keep the document comfortably small. */
+        private const val MAX_FRAMES = 16
 
         fun create(context: Context, widgetId: Int): RemoteComposeVideoPlan? {
             val file = WidgetStateStore.file(context, widgetId) ?: return null
@@ -55,7 +57,8 @@ internal class RemoteComposeVideoPlan private constructor(
             val targetW = (sourceW * scale).roundToInt().coerceAtLeast(2)
             val targetH = (sourceH * scale).roundToInt().coerceAtLeast(2)
             val frameBytes = targetW.toLong() * targetH * 4L
-            val maxFrames = (MEMORY_BUDGET / frameBytes).toInt().coerceAtLeast(2)
+            val memoryFrames = (MEMORY_BUDGET / frameBytes).toInt().coerceAtLeast(2)
+            val maxFrames = min(memoryFrames, MAX_FRAMES)
 
             val durationSec = durationMs / 1000f
             val targetFps = min(MAX_FPS, maxFrames / durationSec)

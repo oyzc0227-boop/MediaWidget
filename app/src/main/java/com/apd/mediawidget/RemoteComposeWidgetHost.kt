@@ -11,18 +11,17 @@ import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.remote.creation.compose.layout.RemoteComposable
+import androidx.compose.remote.creation.compose.layout.RemoteBox
 import androidx.compose.remote.creation.compose.layout.RemoteImage
-import androidx.compose.remote.creation.compose.layout.RemoteStateLayout
 import androidx.compose.remote.creation.compose.modifier.RemoteModifier
 import androidx.compose.remote.creation.compose.modifier.background
-import androidx.compose.remote.creation.compose.modifier.clip
 import androidx.compose.remote.creation.compose.modifier.fillMaxSize
+import androidx.compose.remote.creation.compose.modifier.visibility
 import androidx.compose.remote.creation.compose.state.RemoteFloat
 import androidx.compose.remote.creation.compose.state.rc
-import androidx.compose.remote.creation.compose.state.rdp
+import androidx.compose.remote.creation.compose.state.ri
 import androidx.compose.remote.creation.compose.state.rb
 import androidx.compose.remote.creation.compose.state.rs
-import androidx.compose.remote.creation.compose.shapes.RemoteRoundedCornerShape
 import androidx.compose.remote.creation.compose.widgets.RemoteComposeWidget
 import androidx.compose.remote.creation.compose.widgets.onClick
 import androidx.compose.remote.core.RemoteContext
@@ -62,7 +61,7 @@ class RemoteComposeWidgetHost : RemoteComposeWidget(profile = RemoteComposeProfi
         val plan = pendingPlan ?: RemoteComposeVideoPlan.create(context, widgetId)
         val frames = pendingFrames ?: plan?.let { loadFrames(it) } ?: emptyList()
         if (plan == null || frames.isEmpty()) {
-            androidx.compose.remote.creation.compose.layout.RemoteBox(
+            RemoteBox(
                 modifier = RemoteModifier.fillMaxSize().background(Color.Black.rc),
             ) {}
             return
@@ -74,23 +73,26 @@ class RemoteComposeWidgetHost : RemoteComposeWidget(profile = RemoteComposeProfi
             .toRemoteInt() % frames.size
         val remoteFrames = frames.map { it.rb }
         val description = context.getString(R.string.widget_user_desc).rs
-        val shape = RemoteRoundedCornerShape(24.rdp)
 
-        RemoteStateLayout(
-            currentState = frameIndex,
-            states = IntArray(frames.size) { it },
+        // Use the same structure as Google's RemoteCompose widget sample: a plain
+        // RemoteBox root with an explicit background, and visibility expressions
+        // rather than a graphics-layer clip or a StateLayout root.
+        RemoteBox(
             modifier = RemoteModifier
                 .fillMaxSize()
-                .clip(shape)
                 .background(Color.Black.rc)
                 .onClick { launchConfig(context, widgetId) },
-        ) { state ->
-            RemoteImage(
-                remoteBitmap = remoteFrames[state],
-                contentDescription = description,
-                modifier = RemoteModifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-            )
+        ) {
+            frames.forEachIndexed { index, _ ->
+                RemoteImage(
+                    remoteBitmap = remoteFrames[index],
+                    contentDescription = description,
+                    modifier = RemoteModifier
+                        .fillMaxSize()
+                        .visibility(frameIndex.isEqualTo(index.ri).toRemoteInt()),
+                    contentScale = ContentScale.Crop,
+                )
+            }
         }
     }
 

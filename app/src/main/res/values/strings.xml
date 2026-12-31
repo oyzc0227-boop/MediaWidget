@@ -40,7 +40,7 @@
     <string name="config_preview_failed">无法预览该视频，但生成不受影响</string>
     <string name="config_preview_crop_hint">拖动方框选择保留区域。框的比例和桌面小组件一致；画面比例不一致时，框只能沿被裁掉的那一边移动。</string>
 
-    <string name="config_version">v6.24</string>
+    <string name="config_version">v6.25</string>
 
     <string name="config_subtitle">选一段视频，拖动两端截取循环片段，转换成桌面动画</string>
     <string name="config_back">返回</string>
@@ -70,4 +70,18 @@
     <string name="license_title_agpl">GNU AGPL-3.0</string>
     <string name="license_title_third_party">第三方开源许可</string>
     <string name="license_load_failed">无法读取许可证文件</string>
+
+    <string name="engine_hardware">硬解</string>
+    <string name="engine_frame_by_frame">逐帧</string>
+    <string name="video_label_numbered">视频 #%1$s</string>
+    <string name="error_no_frames">未能从视频中取到任何帧</string>
+    <string name="error_write_output">无法写入输出文件</string>
+    <string name="error_acquire_canvas_interrupted">取画布被中断</string>
+    <string name="error_encoder_canvas_timeout">编码线程长时间未归还画布</string>
+    <string name="error_submit_canvas_interrupted">提交画布被中断</string>
+    <string name="error_encoder_not_consuming">编码线程长时间不消费</string>
+    <string name="error_encoder_finish_timeout">编码线程未在预期时间内接收结束标记</string>
+    <string name="error_wait_encoder_interrupted">等待编码线程被中断</string>
+    <string name="error_encoder_timeout">编码线程超时未结束</string>
+    <string name="error_encode_failed">编码失败</string>
 </resources>

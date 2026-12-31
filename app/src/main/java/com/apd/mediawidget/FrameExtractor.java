@@ -101,7 +101,8 @@ public final class FrameExtractor {
             int produced = generateSequential(context, source, out, startMs,
                     totalFrames, canvasW, canvasH, cropX, cropY, cropScale, progress);
             if (produced > 0) {
-                return new Result(out, produced, produced * FRAME_DURATION_MS, "硬解",
+                return new Result(out, produced, produced * FRAME_DURATION_MS,
+                        context.getString(R.string.engine_hardware),
                         android.os.SystemClock.elapsedRealtime() - t0);
             }
             seqError = new IOException("sequential decoder produced 0 frames");
@@ -118,9 +119,10 @@ public final class FrameExtractor {
         int produced = generateLegacy(context, source, out, startMs,
                 totalFrames, canvasW, canvasH, cropX, cropY, cropScale, progress);
         if (produced <= 0) {
-            throw new IOException("未能从视频中取到任何帧");
+            throw new IOException(context.getString(R.string.error_no_frames));
         }
-        return new Result(out, produced, produced * FRAME_DURATION_MS, "逐帧",
+        return new Result(out, produced, produced * FRAME_DURATION_MS,
+                context.getString(R.string.engine_frame_by_frame),
                 android.os.SystemClock.elapsedRealtime() - t0);
     }
 
@@ -138,7 +140,7 @@ public final class FrameExtractor {
                                           Progress progress)
             throws IOException {
         final EncodePipeline pipeline =
-                new EncodePipeline(out, PIPELINE_BUFFERS, canvasW, canvasH);
+                new EncodePipeline(context, out, PIPELINE_BUFFERS, canvasW, canvasH);
         final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
         final Matrix matrix = new Matrix();
         boolean done = false;
@@ -219,7 +221,7 @@ public final class FrameExtractor {
                 reUse.recycle();
             }
             if (produced == 0) {
-                throw new IOException("未能从视频中取到任何帧");
+                throw new IOException(context.getString(R.string.error_no_frames));
             }
             writer.finish();
             done = true;
@@ -266,6 +268,7 @@ public final class FrameExtractor {
     private static final class EncodePipeline {
 
         private final AnimatedWebpWriter writer;
+        private final Context context;
         /** 空闲画布池 */
         private final ArrayBlockingQueue<FrameSlot> free;
         /** 待编码队列；元素是 FrameSlot，队尾是结束标记 */
@@ -275,7 +278,9 @@ public final class FrameExtractor {
         private final Thread worker;
         private boolean aborted;
 
-        EncodePipeline(File out, int buffers, int width, int height) throws IOException {
+        EncodePipeline(Context context, File out, int buffers, int width, int height)
+                throws IOException {
+            this.context = context;
             writer = new AnimatedWebpWriter(out, width, height, 0);
             free = new ArrayBlockingQueue<>(buffers);
             queue = new ArrayBlockingQueue<>(buffers);
@@ -297,10 +302,11 @@ public final class FrameExtractor {
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                throw new IOException("取画布被中断", e);
+                throw new IOException(
+                        context.getString(R.string.error_acquire_canvas_interrupted), e);
             }
             throwIfFailed();
-            throw new IOException("编码线程长时间未归还画布");
+            throw new IOException(context.getString(R.string.error_encoder_canvas_timeout));
         }
 
         /** 交给编码线程；队列满时阻塞（背压），失败时把画布收回。 */
@@ -313,31 +319,35 @@ public final class FrameExtractor {
             } catch (InterruptedException e) {
                 free.offer(slot);
                 Thread.currentThread().interrupt();
-                throw new IOException("提交画布被中断", e);
+                throw new IOException(
+                        context.getString(R.string.error_submit_canvas_interrupted), e);
             }
             free.offer(slot);
             throwIfFailed();
-            throw new IOException("编码线程长时间不消费");
+            throw new IOException(context.getString(R.string.error_encoder_not_consuming));
         }
 
         /** 投递结束标记，等编码线程写完并关闭文件。 */
         void finish() throws IOException {
             try {
                 if (!queue.offer(endToken, 10, TimeUnit.SECONDS)) {
-                    throw new IOException("编码线程未在预期时间内接收结束标记");
+                    throw new IOException(
+                            context.getString(R.string.error_encoder_finish_timeout));
                 }
                 worker.join(60_000L);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                throw new IOException("等待编码线程被中断", e);
+                throw new IOException(
+                        context.getString(R.string.error_wait_encoder_interrupted), e);
             }
             if (worker.isAlive()) {
-                throw new IOException("编码线程超时未结束");
+                throw new IOException(context.getString(R.string.error_encoder_timeout));
             }
             Throwable t = failure.get();
             if (t != null) {
                 throw t instanceof IOException
-                        ? (IOException) t : new IOException("编码失败", t);
+                        ? (IOException) t
+                        : new IOException(context.getString(R.string.error_encode_failed), t);
             }
             recycleRemaining();
         }
@@ -380,7 +390,8 @@ public final class FrameExtractor {
             Throwable t = failure.get();
             if (t != null) {
                 throw t instanceof IOException
-                        ? (IOException) t : new IOException("编码失败", t);
+                        ? (IOException) t
+                        : new IOException(context.getString(R.string.error_encode_failed), t);
             }
         }
 

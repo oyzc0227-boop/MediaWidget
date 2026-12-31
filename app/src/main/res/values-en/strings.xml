@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MediaWidget</string>
+
+    <string name="widget_user_label">My Video 4x2</string>
+    <string name="widget_user_desc">Pick a video and turn it into a looping 4x2 animation on the home screen</string>
+    <string name="widget_user_hint">Tap to choose a video</string>
+    <string name="widget_user_square_label">My Video 2x2</string>
+    <string name="widget_user_square_desc">Pick a video and turn it into a looping 2x2 animation on the home screen</string>
+
+    <string name="config_title">My Video Widget</string>
+    <string name="config_empty">No video selected yet. Choose a video, drag the handles to select a loop, then convert it to a home-screen animation.</string>
+    <string name="config_current_ok">Current video: %1$s\nYou can choose another video or adjust the clip.</string>
+    <string name="config_current_stale">Current video: %1$s\nThe original video is no longer accessible. Choose it again to adjust the clip.</string>
+    <string name="config_generating">Generating animation…</string>
+    <string name="config_progress">Processing %1$d / %2$d frames</string>
+    <string name="config_done">Done: %1$d frames, file %2$d KB (%3$s, %4$.1f s)\nReturning to the home screen</string>
+    <string name="config_failed">Generation failed: %1$s</string>
+    <string name="config_pick">Choose video</string>
+    <string name="config_pick_title">Choose a video</string>
+    <string name="config_repick">Choose another video</string>
+    <string name="config_no_picker">No video picker is available on this device</string>
+    <string name="config_no_widget">Missing widget ID. Reopen the widget configuration from the home screen.</string>
+
+    <string name="config_start_title">Trim clip</string>
+    <string name="config_start_hint">Drag both handles to choose a clip (up to 20 seconds), then tap Generate animation.</string>
+    <string name="config_range_value">%1$s – %2$s · clip %3$.1f s · about %4$d frames</string>
+    <string name="config_start_whole">Entire video (%1$s), from the beginning</string>
+    <string name="config_generate">Generate animation</string>
+    <string name="config_picked">Selected: %1$s</string>
+    <string name="config_picked_nodur">Selected: %1$s\nCould not read duration; generation will start from the beginning.</string>
+
+    <string name="config_crop_title">Crop</string>
+    <string name="config_preview_title">Clip preview</string>
+    <string name="config_crop_reset">Reset framing</string>
+    <string name="config_preview_range">%1$s – %2$s · loops %3$.1f s (muted preview)</string>
+    <string name="config_preview_paused">%1$s – %2$s · paused</string>
+    <string name="config_preview_play">Play preview</string>
+    <string name="config_preview_pause">Pause preview</string>
+    <string name="config_preview_failed">Cannot preview this video, but generation is not affected</string>
+    <string name="config_preview_crop_hint">Drag the frame to choose the area to keep. The frame has the same aspect ratio as the widget; when the video aspect ratio differs, the frame can only move along the cropped side.</string>
+
+    <string name="config_version">v6.25</string>
+
+    <string name="config_subtitle">Choose a video, trim a looping clip, then convert it to a home-screen animation</string>
+    <string name="config_back">Back</string>
+    <string name="config_footer">Produced by A.P.D.,Roscaelifer</string>
+
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s (versionCode %2$d)</string>
+    <string name="about_developer_label">Developer</string>
+    <string name="about_developer_value">oyzc0227-boop</string>
+    <string name="about_developer_url">https://github.com/oyzc0227-boop</string>
+    <string name="about_repo_label">Repository</string>
+    <string name="about_repo_url">https://github.com/oyzc0227-boop/MediaWidget</string>
+    <string name="about_render_label">Widget playback</string>
+    <string name="about_render_switch">RemoteCompose compatibility mode</string>
+    <string name="about_render_desc">Animated WebP is used by default (30 fps, full quality). Enable this only on Android 16+ when the launcher does not animate WebP. Compatibility mode uses RemoteCompose (up to about 20 fps, about 1-second clips can hold that rate; lower quality than WebP). Toggling it refreshes all widgets.</string>
+    <string name="about_source_link">View source for v%1$s</string>
+    <string name="about_source_url">https://github.com/oyzc0227-boop/MediaWidget/tree/v%1$s</string>
+    <string name="about_license_label">License</string>
+    <string name="about_license_value">GNU AGPL-3.0-or-later</string>
+    <string name="about_code_copyright">Copyright (C) 2026 oyzc0227-boop</string>
+    <string name="about_legal_notice">This program is free software: you can copy, modify, and redistribute it under the GNU AGPL-3.0-or-later, without any warranty. See the license for details.</string>
+    <string name="about_license_note">The icon files and the “A.P.D.,Roscaelifer” text are copyright Shanghai miHoYo Network Technology Co., Ltd. (miHoYo Co.,Ltd.) and are not covered by the AGPL.</string>
+    <string name="about_view_license">View AGPL license</string>
+    <string name="about_third_party_licenses">Third-party open-source licenses</string>
+    <string name="about_open_failed">No browser available</string>
+    <string name="license_activity_label">Licenses</string>
+    <string name="license_title_agpl">GNU AGPL-3.0</string>
+    <string name="license_title_third_party">Third-party open-source licenses</string>
+    <string name="license_load_failed">Unable to read the license file</string>
+
+    <string name="engine_hardware">Hardware decode</string>
+    <string name="engine_frame_by_frame">Frame-by-frame</string>
+    <string name="video_label_numbered">Video #%1$s</string>
+    <string name="error_no_frames">No frames could be extracted from the video</string>
+    <string name="error_write_output">Unable to write the output file</string>
+    <string name="error_acquire_canvas_interrupted">Interrupted while acquiring a frame buffer</string>
+    <string name="error_encoder_canvas_timeout">The encoder did not return a frame buffer in time</string>
+    <string name="error_submit_canvas_interrupted">Interrupted while submitting a frame buffer</string>
+    <string name="error_encoder_not_consuming">The encoder did not consume frame buffers in time</string>
+    <string name="error_encoder_finish_timeout">The encoder did not accept the end marker in time</string>
+    <string name="error_wait_encoder_interrupted">Interrupted while waiting for the encoder</string>
+    <string name="error_encoder_timeout">The encoder timed out</string>
+    <string name="error_encode_failed">Encoding failed</string>
+</resources>

@@ -1125,7 +1125,7 @@ public class WidgetConfigActivity extends AppCompatActivity {
                 //noinspection ResultOfMethodCallIgnored
                 out.delete();
                 if (!tmp.renameTo(out)) {
-                    throw new java.io.IOException("无法写入输出文件");
+                    throw new java.io.IOException(getString(R.string.error_write_output));
                 }
 
                 WidgetStateStore.save(this, id, out, desc, start, segment, uriStr,
@@ -1201,7 +1201,7 @@ public class WidgetConfigActivity extends AppCompatActivity {
         if (name != null && isBareMediaName(name)) {
             // photo picker 这条路只能拿到 media id（`22653.mp4`），拿不到原始文件名。
             // 与其把它当文件名展示，不如直说是编号。
-            return appendSize("视频 #" + stripExtension(name), size);
+            return appendSize(getString(R.string.video_label_numbered, stripExtension(name)), size);
         }
         if (name != null) {
             return appendSize(name, size);

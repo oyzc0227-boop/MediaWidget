@@ -17,6 +17,7 @@ Android 的 `RemoteViews` 只接受白名单内的 View，没有 Surface 类，�
 - **响应式布局**：横屏自动变成左右两栏，转屏不丢当前选中的视频
 - **沉浸式 UI**：edge-to-edge、透明手势条，标题随滚动从大变小
 - **小组件渲染**：默认使用动画 WebP（30fps、原画质）；若桌面不播放 WebP 动画，可在「关于」页开启 RemoteCompose 兼容模式
+- **精简发布包**：原生库按 ABI、图标按 dpi、语言资源只保留中文/英文；minSdk 29 / targetSdk 37
 - **关于页面**：显示软件名称、版本、开发者（GitHub 头像与主页链接）、仓库地址和开源协议
 - **界面技术栈**：配置页保持 Java + XML；关于页和许可证页使用 Kotlin + Jetpack Compose
 
@@ -80,7 +81,7 @@ app/src/main/java/com/apd/mediawidget/
 
 ## 版本
 
-当前版本 **v6.23**（versionCode 33），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
+当前版本 **v6.24**（versionCode 34），包名 `com.apd.mediawidget`，minSdk 29 / targetSdk 37。
 
 ## License
 

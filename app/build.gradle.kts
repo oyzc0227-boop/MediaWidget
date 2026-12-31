@@ -26,10 +26,19 @@ android {
 
     defaultConfig {
         applicationId = "com.apd.mediawidget"
-        minSdk = 26
+        minSdk = 29
         targetSdk = 37
-        versionCode = 33
-        versionName = "6.23"
+        versionCode = 34
+        versionName = "6.24"
+    }
+
+    androidResources {
+        // 依赖库自带很多语言；只保留 App 支持的中文和英文地区资源，避免生成几十个无用语言 split。
+        // 依赖库没有裸的 en/zh 资源，必须按实际存在的地区限定符列出；en-XC 是伪语言，不保留。
+        localeFilters += listOf(
+            "en-rAU", "en-rCA", "en-rGB", "en-rIN",
+            "zh-rCN", "zh-rHK", "zh-rTW",
+        )
     }
 
     signingConfigs {

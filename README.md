@@ -69,11 +69,12 @@ app/src/main/java/com/apd/mediawidget/
 
 Android 16+（API 36+）优先使用 RemoteCompose 在宿主侧播放抽样帧，帧数、分辨率和
 位图内存受限；旧系统、长片段或 RemoteCompose 构建失败时自动回退到
-RemoteViews + 动画 WebP。
+RemoteViews + 动画 WebP。RemoteCompose 路径用连续时钟驱动，并把抽样帧拼成
+一张 sprite sheet 按子矩形绘制，避免逐帧切换 view 带来的布局和过渡闪烁。
 
 ## 版本
 
-当前版本 **v6.21**（versionCode 31），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
+当前版本 **v6.22**（versionCode 32），包名 `com.apd.mediawidget`，minSdk 26 / targetSdk 37。
 
 ## License
 

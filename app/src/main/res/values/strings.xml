@@ -40,7 +40,7 @@
     <string name="config_preview_failed">无法预览该视频，但生成不受影响</string>
     <string name="config_preview_crop_hint">拖动方框选择保留区域。框的比例和桌面小组件一致；画面比例不一致时，框只能沿被裁掉的那一边移动。</string>
 
-    <string name="config_version">v6.21</string>
+    <string name="config_version">v6.22</string>
 
     <string name="config_subtitle">选一段视频，拖动两端截取循环片段，转换成桌面动画</string>
     <string name="config_back">返回</string>

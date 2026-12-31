@@ -7,21 +7,22 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.remote.creation.compose.layout.RemoteComposable
 import androidx.compose.remote.creation.compose.layout.RemoteBox
-import androidx.compose.remote.creation.compose.layout.RemoteImage
+import androidx.compose.remote.creation.compose.layout.RemoteCanvas
+import androidx.compose.remote.creation.compose.layout.RemoteOffset
+import androidx.compose.remote.creation.compose.layout.RemoteSize
 import androidx.compose.remote.creation.compose.modifier.RemoteModifier
 import androidx.compose.remote.creation.compose.modifier.background
 import androidx.compose.remote.creation.compose.modifier.fillMaxSize
-import androidx.compose.remote.creation.compose.modifier.visibility
 import androidx.compose.remote.creation.compose.state.RemoteFloat
 import androidx.compose.remote.creation.compose.state.rc
-import androidx.compose.remote.creation.compose.state.ri
 import androidx.compose.remote.creation.compose.state.rb
-import androidx.compose.remote.creation.compose.state.rs
+import androidx.compose.remote.creation.compose.state.rf
 import androidx.compose.remote.creation.compose.widgets.RemoteComposeWidget
 import androidx.compose.remote.creation.compose.widgets.onClick
 import androidx.compose.remote.core.RemoteContext
@@ -30,6 +31,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import kotlin.math.ceil
+import kotlin.math.sqrt
 
 /**
  * RemoteCompose rendering path for the video widget on Android 17+.
@@ -44,14 +47,13 @@ import androidx.compose.ui.layout.ContentScale
 class RemoteComposeWidgetHost : RemoteComposeWidget(profile = RemoteComposeProfile.profile) {
 
     private var pendingPlan: RemoteComposeVideoPlan? = null
-    private var pendingFrames: List<ImageBitmap>? = null
+    private var pendingSheet: SpriteSheet? = null
 
-    /** Preloads the frames so [render] can fail cleanly before touching the widget. */
+    /** Preloads the sprite sheet so [render] can fail cleanly before touching the widget. */
     internal fun prepare(plan: RemoteComposeVideoPlan): Boolean {
-        val loaded = loadFrames(plan)
-        if (loaded.isEmpty()) return false
+        val loaded = loadSpriteSheet(plan) ?: return false
         pendingPlan = plan
-        pendingFrames = loaded
+        pendingSheet = loaded
         return true
     }
 
@@ -59,60 +61,109 @@ class RemoteComposeWidgetHost : RemoteComposeWidget(profile = RemoteComposeProfi
     @Composable
     override fun Content(context: Context, widgetId: Int) {
         val plan = pendingPlan ?: RemoteComposeVideoPlan.create(context, widgetId)
-        val frames = pendingFrames ?: plan?.let { loadFrames(it) } ?: emptyList()
-        if (plan == null || frames.isEmpty()) {
+        val sheet = pendingSheet ?: plan?.let { loadSpriteSheet(it) }
+        if (plan == null || sheet == null) {
             RemoteBox(
                 modifier = RemoteModifier.fillMaxSize().background(Color.Black.rc),
             ) {}
             return
         }
 
-        val durationSec = plan.selected.size / plan.playbackFps
-        val actualFps = frames.size / durationSec
-        val frameIndex = (RemoteFloat(RemoteContext.FLOAT_ANIMATION_TIME) * actualFps)
-            .toRemoteInt() % frames.size
-        val remoteFrames = frames.map { it.rb }
-        val description = context.getString(R.string.widget_user_desc).rs
+        // Use the continuous clock rather than FLOAT_ANIMATION_TIME: the platform
+        // player schedules the next repaint for a CONTINUOUS_SEC listener, while an
+        // ANIMATION_TIME listener is evaluated but does not request another frame.
+        val frameIndex =
+            (RemoteFloat(RemoteContext.FLOAT_CONTINUOUS_SEC) * plan.playbackFps)
+                .toRemoteInt() % plan.selected.size
 
-        // Use the same structure as Google's RemoteCompose widget sample: a plain
-        // RemoteBox root with an explicit background, and visibility expressions
-        // rather than a graphics-layer clip or a StateLayout root.
+        // Draw the current cell of one sprite sheet. Toggling the visibility of N
+        // full-screen images used to trigger the components' default 300 ms
+        // enter/exit animations, so several frames could overlap and flicker. A
+        // canvas source-rectangle change does not invalidate layout at all.
+        val column = frameIndex % sheet.columns
+        val row = frameIndex / sheet.columns
+        val sourceOffset = RemoteOffset(
+            (column * plan.targetWidth).toRemoteFloat(),
+            (row * plan.targetHeight).toRemoteFloat(),
+        )
+        val sourceSize = RemoteSize(plan.targetWidth.rf, plan.targetHeight.rf)
+        val description = context.getString(R.string.widget_user_desc)
+
         RemoteBox(
             modifier = RemoteModifier
                 .fillMaxSize()
                 .background(Color.Black.rc)
                 .onClick { launchConfig(context, widgetId) },
         ) {
-            frames.forEachIndexed { index, _ ->
-                RemoteImage(
-                    remoteBitmap = remoteFrames[index],
+            RemoteCanvas(modifier = RemoteModifier.fillMaxSize()) {
+                drawScaledBitmap(
+                    image = sheet.bitmap.rb,
+                    srcOffset = sourceOffset,
+                    srcSize = sourceSize,
+                    dstOffset = RemoteOffset.Zero,
+                    dstSize = size,
+                    scaleType = ContentScale.Crop,
                     contentDescription = description,
-                    modifier = RemoteModifier
-                        .fillMaxSize()
-                        .visibility(frameIndex.isEqualTo(index.ri).toRemoteInt()),
-                    contentScale = ContentScale.Crop,
                 )
             }
         }
     }
 
-    private fun loadFrames(plan: RemoteComposeVideoPlan): List<ImageBitmap> {
+    private fun loadSpriteSheet(plan: RemoteComposeVideoPlan): SpriteSheet? {
+        val count = plan.selected.size
+        if (count <= 0) return null
+        val columns = ceil(sqrt(count.toDouble())).toInt().coerceAtLeast(1)
+        val rows = (count + columns - 1) / columns
+        val sheetWidth = plan.targetWidth * columns
+        val sheetHeight = plan.targetHeight * rows
+        if (sheetWidth <= 0 || sheetHeight <= 0) return null
+
+        // Keep all frames in a single bitmap so the document only carries one
+        // image and changing frames never touches the layout tree.
+        val sheet = Bitmap.createBitmap(sheetWidth, sheetHeight, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(sheet)
         val parsed = AnimatedWebpFrames.Parsed(plan.bytes, plan.frames)
-        val result = ArrayList<ImageBitmap>(plan.selected.size)
-        for (index in plan.selected) {
-            val frame = plan.frames[index]
-            val webp = AnimatedWebpFrames.extractFrame(parsed, frame) ?: continue
-            val source = BitmapFactory.decodeByteArray(webp, 0, webp.size) ?: continue
-            val scaled = Bitmap.createScaledBitmap(
-                source,
-                plan.targetWidth,
-                plan.targetHeight,
-                true,
-            )
-            if (scaled !== source) source.recycle()
-            result += scaled.asImageBitmap()
+        var slot = 0
+        try {
+            for (sourceIndex in plan.selected) {
+                val frame = plan.frames[sourceIndex]
+                val webp = AnimatedWebpFrames.extractFrame(parsed, frame)
+                    ?: error("unable to extract WebP frame")
+                val source = BitmapFactory.decodeByteArray(webp, 0, webp.size)
+                    ?: error("unable to decode WebP frame")
+                val scaled = if (source.width == plan.targetWidth &&
+                    source.height == plan.targetHeight
+                ) {
+                    source
+                } else {
+                    Bitmap.createScaledBitmap(
+                        source,
+                        plan.targetWidth,
+                        plan.targetHeight,
+                        true,
+                    ).also { source.recycle() }
+                }
+                try {
+                    canvas.drawBitmap(
+                        scaled,
+                        (slot % columns) * plan.targetWidth.toFloat(),
+                        (slot / columns) * plan.targetHeight.toFloat(),
+                        null,
+                    )
+                } finally {
+                    scaled.recycle()
+                }
+                slot++
+            }
+            return SpriteSheet(sheet.asImageBitmap(), columns)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Unable to build RemoteCompose sprite sheet", t)
+            sheet.recycle()
+            return null
         }
-        return result
+    }
+
+    private class SpriteSheet(val bitmap: ImageBitmap, val columns: Int) {
     }
 
     companion object {

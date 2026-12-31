@@ -1,4 +1,4 @@
-name: Build release APK
+name: Build release artifacts
 
 on:
   push:
@@ -24,6 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-java@v5
         with:
@@ -70,13 +72,122 @@ jobs:
           fi
           echo "$MW_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/mediawidget-release.p12"
 
-      - name: Build release APK
+      - name: Resolve app version
+        id: app_version
+        run: |
+          VERSION=$(sed -n 's/^[[:space:]]*versionName = "\(.*\)"/\1/p' app/build.gradle.kts | head -n1)
+          test -n "$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Download bundletool
+        run: |
+          set -euo pipefail
+          BT="$RUNNER_TEMP/bundletool.jar"
+          URL="https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar"
+          for attempt in 1 2 3; do
+            if curl -fSL --retry 3 --retry-delay 2 -o "$BT" "$URL"; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::Unable to download bundletool"
+              exit 1
+            fi
+            sleep 5
+          done
+          java -jar "$BT" version
+
+      - name: Build release APK and AAB
         env:
           MW_KEYSTORE: ${{ runner.temp }}/mediawidget-release.p12
           MW_KEYSTORE_PASSWORD: ${{ secrets.MW_KEYSTORE_PASSWORD }}
           MW_KEY_ALIAS: ${{ secrets.MW_KEY_ALIAS }}
           MW_KEY_PASSWORD: ${{ secrets.MW_KEY_PASSWORD }}
-        run: ./gradlew assembleRelease --stacktrace
+        run: ./gradlew assembleRelease bundleRelease --stacktrace
+
+      - name: Build single-variant APKS
+        env:
+          MW_KEYSTORE: ${{ runner.temp }}/mediawidget-release.p12
+          MW_KEYSTORE_PASSWORD: ${{ secrets.MW_KEYSTORE_PASSWORD }}
+          MW_KEY_ALIAS: ${{ secrets.MW_KEY_ALIAS }}
+          MW_KEY_PASSWORD: ${{ secrets.MW_KEY_PASSWORD }}
+          VERSION: ${{ steps.app_version.outputs.version }}
+        run: |
+          set -euo pipefail
+          BT="$RUNNER_TEMP/bundletool.jar"
+          AAB="app/build/outputs/bundle/release/app-release.aab"
+          AAB_OUT="$RUNNER_TEMP/MediaWidget-${VERSION}-release.aab"
+          APKS_OUT="$RUNNER_TEMP/MediaWidget-${VERSION}.apks"
+          WORK="$RUNNER_TEMP/aabcfg"
+          rm -rf "$WORK"
+          mkdir -p "$WORK"
+
+          # Disable the SDK 32 sparse-resource variant so the APK set matches
+          # the tested MediaWidget-6.25.apks layout: one minSdk 29 SDK variant.
+          unzip -q -o "$AAB" BundleConfig.pb -d "$WORK"
+          javac -cp "$BT" -d "$WORK" tools/PatchBundleConfig.java
+          java -cp "$BT:$WORK" PatchBundleConfig \
+            "$WORK/BundleConfig.pb" "$WORK/BundleConfig.patched.pb"
+          python3 - "$AAB" "$AAB_OUT" "$WORK/BundleConfig.patched.pb" <<'PY'
+          import sys
+          import zipfile
+
+          src, dst, cfg_path = sys.argv[1:4]
+          cfg = open(cfg_path, "rb").read()
+          with zipfile.ZipFile(src, "r") as zin, zipfile.ZipFile(dst, "w") as zout:
+              for item in zin.infolist():
+                  name = item.filename
+                  top_signature = name.startswith("META-INF/") and "/" not in name[len("META-INF/"):]
+                  signature_file = top_signature and name.rsplit(".", 1)[-1].upper() in {
+                      "SF", "RSA", "DSA", "EC",
+                  }
+                  if name == "META-INF/MANIFEST.MF" or signature_file:
+                      continue
+                  zout.writestr(item, cfg if name == "BundleConfig.pb" else zin.read(name))
+          PY
+          jarsigner -keystore "$MW_KEYSTORE" -storetype PKCS12 \
+            -storepass "$MW_KEYSTORE_PASSWORD" -keypass "$MW_KEY_PASSWORD" \
+            -sigalg SHA256withRSA -digestalg SHA-256 "$AAB_OUT" "$MW_KEY_ALIAS"
+          java -jar "$BT" dump config --bundle="$AAB_OUT" > "$WORK/config.json"
+          grep -F '"sparseEncoding": "DISABLED"' "$WORK/config.json" >/dev/null
+
+          printf '%s' "$MW_KEYSTORE_PASSWORD" > "$RUNNER_TEMP/store.pass"
+          printf '%s' "$MW_KEY_PASSWORD" > "$RUNNER_TEMP/key.pass"
+          chmod 600 "$RUNNER_TEMP/store.pass" "$RUNNER_TEMP/key.pass"
+          java -jar "$BT" build-apks \
+            --bundle="$AAB_OUT" \
+            --output="$APKS_OUT" \
+            --mode=default \
+            --ks="$MW_KEYSTORE" \
+            --ks-key-alias="$MW_KEY_ALIAS" \
+            --ks-pass="file:$RUNNER_TEMP/store.pass" \
+            --key-pass="file:$RUNNER_TEMP/key.pass" \
+            --aapt2="$ANDROID_HOME/build-tools/38.0.0-rc2/aapt2" \
+            --overwrite
+          rm -f "$RUNNER_TEMP/store.pass" "$RUNNER_TEMP/key.pass"
+
+          SPLITS=$(unzip -Z1 "$APKS_OUT")
+          SPLIT_COUNT=$(printf '%s\n' "$SPLITS" | grep -c '\.apk$')
+          echo "APKS split count: $SPLIT_COUNT"
+          if [ "$SPLIT_COUNT" -ne 14 ]; then
+            echo "::error::Expected 14 split APKs (same as v6.25), got $SPLIT_COUNT"
+            exit 1
+          fi
+          if printf '%s\n' "$SPLITS" | grep -E '_2\.apk$' >/dev/null; then
+            echo "::error::Unexpected SDK 32 variant in APKS"
+            exit 1
+          fi
+          if ! printf '%s\n' "$SPLITS" | grep -E '^splits/base-master\.apk$' >/dev/null; then
+            echo "::error::Missing base-master.apk in APKS"
+            exit 1
+          fi
+          AAPT="$ANDROID_HOME/build-tools/38.0.0-rc2/aapt"
+          unzip -q -o "$APKS_OUT" splits/base-master.apk -d "$WORK/apks"
+          SDK=$( "$AAPT" dump badging "$WORK/apks/splits/base-master.apk" 2>/dev/null \
+            | sed -n "s/^sdkVersion:'\(.*\)'/\1/p" )
+          if [ "$SDK" != "29" ]; then
+            echo "::error::Expected APKS base-master minSdk 29, got ${SDK:-unknown}"
+            exit 1
+          fi
 
       - name: Verify APK is not test-only
         run: |
@@ -88,9 +199,11 @@ jobs:
             exit 1
           fi
 
-      - name: Remove signing keystore
+      - name: Remove signing material
         if: always()
-        run: rm -f "$RUNNER_TEMP/mediawidget-release.p12"
+        run: |
+          rm -f "$RUNNER_TEMP/mediawidget-release.p12" \
+            "$RUNNER_TEMP/store.pass" "$RUNNER_TEMP/key.pass"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -99,12 +212,19 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
-      - name: Resolve app version
-        id: app_version
-        run: |
-          VERSION=$(sed -n 's/^[[:space:]]*versionName = "\(.*\)"/\1/p' app/build.gradle.kts | head -n1)
-          test -n "$VERSION"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MediaWidget-release-aab
+          path: ${{ runner.temp }}/MediaWidget-*-release.aab
+          if-no-files-found: error
+
+      - name: Upload APKS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MediaWidget-release-apks
+          path: ${{ runner.temp }}/MediaWidget-*.apks
+          if-no-files-found: error
 
       - name: Publish GitHub Release
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release }}
@@ -112,15 +232,42 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.app_version.outputs.version }}
         run: |
+          set -euo pipefail
           TAG="v${VERSION}"
-          ASSET="MediaWidget-${VERSION}-release.apk"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "::error::Release $TAG already exists; bump versionName before publishing."
             exit 1
           fi
-          cp app/build/outputs/apk/release/app-release.apk "$ASSET"
-          gh release create "$TAG" "$ASSET" \
+
+          ASSET_APK="MediaWidget-${VERSION}-release.apk"
+          ASSET_AAB="MediaWidget-${VERSION}-release.aab"
+          ASSET_APKS="MediaWidget-${VERSION}.apks"
+          cp app/build/outputs/apk/release/app-release.apk "$ASSET_APK"
+          cp "$RUNNER_TEMP/$ASSET_AAB" "$ASSET_AAB"
+          cp "$RUNNER_TEMP/$ASSET_APKS" "$ASSET_APKS"
+
+          PREV_TAG=$(gh release list --repo "$GITHUB_REPOSITORY" \
+            --limit 1 --exclude-drafts --json tagName --jq '.[0].tagName' 2>/dev/null || true)
+          if [ -z "$PREV_TAG" ]; then
+            PREV_TAG=$(git tag --sort=-version:refname | head -n 1 || true)
+          fi
+          if [ -n "$PREV_TAG" ]; then
+            NOTES_HEADER="## 自 ${PREV_TAG} 以来的新提交"
+            RANGE="${PREV_TAG}..${GITHUB_SHA}"
+          else
+            NOTES_HEADER="## 新提交"
+            RANGE="$GITHUB_SHA"
+          fi
+          {
+            echo "$NOTES_HEADER"
+            echo
+            git log --no-merges --pretty='- %s' "$RANGE"
+          } > "$RUNNER_TEMP/release-notes.md"
+          echo '--- release notes ---'
+          cat "$RUNNER_TEMP/release-notes.md"
+
+          gh release create "$TAG" "$ASSET_APK" "$ASSET_AAB" "$ASSET_APKS" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "MediaWidget v${VERSION}" \
-            --generate-notes
+            --notes-file "$RUNNER_TEMP/release-notes.md"
